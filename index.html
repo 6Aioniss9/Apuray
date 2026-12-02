@@ -3,29 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Apuray - Planifica tus viajes en transporte publico por Lima Metropolitana y revisa opciones demostrativas de ruta.">
-    <title>Apuray | Planifica tus rutas en Lima</title>
+    <meta name="description" content="Apuray - Planifica tus viajes en transporte publico por Lima Metropolitana, revisa hora sugerida de salida, rutas hibridas y alertas comunitarias.">
+    <title>Apuray | Planifica tus rutas en Lima Metropolitana</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <a class="salto-contenido" href="#contenido">Saltar al contenido principal</a>
 
-    <!-- AVISO DEMOSTRATIVO Y AJUSTE DE LECTURA -->
+    <a href="#contenido-principal" class="salto-contenido">Saltar al contenido principal</a>
+
+    <!-- BARRA SUPERIOR: AVISO Y CONTROLES DE ACCESIBILIDAD -->
     <div class="barra-superior">
         <div class="contenedor barra-superior__contenido">
             <p class="barra-superior__texto">
-                Prototipo académico · Tiempos, tarifas, rutas, mapas y alertas son datos demostrativos; no representan información en tiempo real.
+                Prototipo academico · Datos demostrativos de rutas, horarios, tarifas y reportes en Lima Metropolitana.
             </p>
-            <button type="button" id="btnTamanoTexto" class="btn-texto" aria-pressed="false">
-                Letra mas grande
-            </button>
+            <div class="barra-superior__controles">
+                <button type="button" id="btnTamanoTexto" class="btn-control" aria-pressed="false">
+                    Letra mas grande
+                </button>
+                <button type="button" id="btnAltoContraste" class="btn-control" aria-pressed="false">
+                    Alto contraste
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- ENCABEZADO -->
     <header class="encabezado" id="inicio">
         <div class="contenedor encabezado__contenido">
-            <a href="#inicio" class="marca">apuray</a>
+            <a href="#inicio" class="marca" aria-label="Apuray Inicio">
+                <span class="marca__icono" aria-hidden="true">A</span>
+                <span>apuray</span>
+            </a>
 
             <button type="button" id="btnMenu" class="btn-menu" aria-expanded="false" aria-controls="menuPrincipal">
                 Menu
@@ -33,7 +42,7 @@
 
             <nav id="menuPrincipal" class="navegacion" aria-label="Navegacion principal">
                 <a href="#planificador">Planificar</a>
-                <a href="#transporte">Transporte</a>
+                <a href="#servicios">Servicios</a>
                 <a href="#como-funciona">Como funciona</a>
                 <a href="#alertas">Alertas</a>
                 <a href="#preguntas">Preguntas</a>
@@ -42,148 +51,220 @@
         </div>
     </header>
 
-    <main id="contenido">
-        <!-- HERO Y BUSCADOR -->
+    <main id="contenido-principal">
+        <!-- HERO + PLANIFICADOR -->
         <section id="planificador" class="hero">
             <div class="contenedor hero__grid">
 
                 <div class="hero__info">
-                    <span class="etiqueta">LIMA METROPOLITANA</span>
-                    <h1>Explora alternativas de movilidad para tus recorridos</h1>
+                    <span class="etiqueta">LIMA METROPOLITANA · TRANSPORTE HIBRIDO</span>
+                    <h1>Sal a tiempo y combina todo el transporte de tu ruta</h1>
                     <p class="hero__descripcion">
-                        Organiza tus viajes en bus, corredor, Metropolitano o tren. Revisa tiempos estimados,
-                        compara opciones y consulta avisos de ruta antes de salir.
+                        Organiza tus viajes en bus, combi, corredor, Metropolitano o Linea 1 del Metro.
+                        Calcula a que hora salir, compara alternativas reales y consulta alertas antes de caminar al paradero.
                     </p>
 
                     <ul class="hero__puntos">
-                        <li>Compara alternativas segun tiempo, tarifa referencial y transbordos.</li>
-                        <li>Identifica conexiones entre corredores, alimentadores y troncales.</li>
-                        <li>Revisa reportes comunitarios y preguntas frecuentes en una sola vista.</li>
+                        <li>Calculo de <strong>hora sugerida de salida</strong> con margen preventivo para llegar puntual.</li>
+                        <li>Combinacion de transporte masivo y tradicional con detalle de caminata y transbordos.</li>
+                        <li>Alertas comunitarias con causa, antiguedad del reporte y ruta alterna sugerida.</li>
                     </ul>
 
                     <div class="hero__acciones">
-                        <a href="#descarga" class="btn btn--naranja">Conocer la app</a>
-                        <a href="#como-funciona" class="btn btn--secundario">Ver como funciona</a>
+                        <a href="#descarga" class="btn btn--naranja">Probar version movil</a>
+                        <a href="#alertas" class="btn btn--secundario">Ver alertas en vivo</a>
                     </div>
                 </div>
 
-                <!-- BUSCADOR DE RUTAS -->
+                <!-- TARJETA PLANIFICADOR -->
                 <div class="buscador">
-                    <h2>A donde vas hoy?</h2>
-                    <p class="buscador__subtitulo">Ingresa tu punto de partida, destino y hora para consultar resultados de ejemplo.</p>
+                    <div class="buscador__cabecera">
+                        <h2>Planifica tu viaje</h2>
+                        <button type="button" id="btnIntercambiar" class="btn-icono" title="Invertir origen y destino" aria-label="Invertir origen y destino">
+                            Invertir
+                        </button>
+                    </div>
+                    <p class="buscador__subtitulo">Ingresa origen, destino y hora objetivo de llegada o salida.</p>
 
-                    <div class="ejemplos">
-                        <span class="ejemplos__label">Ejemplos:</span>
-                        <button type="button" class="chip-ejemplo" data-origen="San Miguel" data-destino="Miraflores" data-hora="07:30">
-                            San Miguel a Miraflores
+                    <div class="ejemplos" role="group" aria-label="Ejemplos de rutas frecuentes">
+                        <span class="ejemplos__label">Rutas frecuentes:</span>
+                        <button type="button" class="chip-ejemplo" data-origen="San Miguel" data-destino="Miraflores" data-hora="08:00" data-modo="llegada">
+                            San Miguel → Miraflores
                         </button>
-                        <button type="button" class="chip-ejemplo" data-origen="Villa Maria del Triunfo" data-destino="UPC Monterrico" data-hora="07:00">
-                            VMT a UPC Monterrico
+                        <button type="button" class="chip-ejemplo" data-origen="Villa Maria del Triunfo" data-destino="UPC Monterrico" data-hora="07:30" data-modo="llegada">
+                            VMT → UPC Monterrico
                         </button>
-                        <button type="button" class="chip-ejemplo" data-origen="Los Olivos" data-destino="Centro de Lima" data-hora="08:00">
-                            Los Olivos al Centro
+                        <button type="button" class="chip-ejemplo" data-origen="Los Olivos" data-destino="Centro de Lima" data-hora="08:30" data-modo="salida">
+                            Los Olivos → Centro
                         </button>
                     </div>
 
                     <form id="formularioRuta" novalidate>
                         <div class="campo">
                             <label for="origen">Punto de partida</label>
-                            <input type="text" id="origen" value="San Miguel" required placeholder="Ej. San Miguel, Los Olivos">
+                            <input type="text" id="origen" list="listaLugares" value="San Miguel" placeholder="Ej. Av. Universitaria, San Miguel" required>
                         </div>
 
                         <div class="campo">
                             <label for="destino">Punto de destino</label>
-                            <input type="text" id="destino" value="Miraflores" required placeholder="Ej. Miraflores, Surco, Monterrico">
+                            <input type="text" id="destino" list="listaLugares" value="Miraflores" placeholder="Ej. Ov. Miraflores, UPC Monterrico" required>
+                        </div>
+
+                        <datalist id="listaLugares">
+                            <option value="San Miguel">
+                            <option value="Miraflores">
+                            <option value="UPC Monterrico">
+                            <option value="Villa Maria del Triunfo">
+                            <option value="Los Olivos">
+                            <option value="Centro de Lima">
+                            <option value="San Isidro">
+                            <option value="Barranco">
+                        </datalist>
+
+                        <div class="campo-doble">
+                            <div class="campo">
+                                <label for="tipoHora">Referencia horaria</label>
+                                <select id="tipoHora">
+                                    <option value="llegada" selected>Quiero llegar a las</option>
+                                    <option value="salida">Quiero salir a las</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="hora">Hora</label>
+                                <input type="time" id="hora" value="08:00" required>
+                            </div>
                         </div>
 
                         <div class="campo">
-                            <label for="hora">Hora de salida</label>
-                            <input type="time" id="hora" value="07:30" required>
+                            <label for="margenSeguridad">Margen preventivo (hora punta)</label>
+                            <select id="margenSeguridad">
+                                <option value="5">5 min (flujo ligero)</option>
+                                <option value="10" selected>10 min (recomendado)</option>
+                                <option value="15">15 min (hora punta)</option>
+                            </select>
                         </div>
 
-                        <button type="submit" class="btn btn--naranja btn--ancho">Buscar ruta</button>
+                        <button type="submit" class="btn btn--naranja btn--ancho">Calcular rutas y hora de salida</button>
                     </form>
 
                     <p id="errorRuta" class="aviso-error" role="alert" hidden></p>
                 </div>
             </div>
 
-            <!-- RESULTADOS Y ESQUEMA DE REFERENCIA -->
+            <!-- RESULTADOS + DETALLE PASO A PASO + MAPA -->
             <div id="resultadosBloque" class="contenedor resultados">
                 <div class="resultados__cabecera">
                     <div>
-                        <span class="etiqueta etiqueta--azul">RESULTADOS DEMOSTRATIVOS</span>
-                        <h3 id="tituloResultados">Opciones de viaje para tu recorrido</h3>
-                        <p id="subtituloResultados">De "San Miguel" hacia "Miraflores" · Salida: 07:30 (ejemplo)</p>
+                        <span class="etiqueta etiqueta--azul">OPCIONES DE VIAJE</span>
+                        <h3 id="tituloResultados">Alternativas para tu recorrido</h3>
+                        <p id="subtituloResultados">De "San Miguel" hacia "Miraflores" · Meta de llegada: 08:00</p>
                     </div>
 
-                    <div class="orden-botones">
+                    <div class="orden-botones" role="group" aria-label="Ordenar rutas">
                         <button type="button" class="btn-orden activo" data-orden="recomendada">Recomendada</button>
                         <button type="button" class="btn-orden" data-orden="rapida">Mas rapida</button>
                         <button type="button" class="btn-orden" data-orden="economica">Mas economica</button>
+                        <button type="button" class="btn-orden" data-orden="menosTransbordos">Menos transbordos</button>
                     </div>
                 </div>
 
-                <div id="listaRutas" class="resultados__grid" aria-live="polite"></div>
+                <!-- BANNER DE HORA SUGERIDA DE SALIDA -->
+                <div id="bannerSalida" class="banner-salida" aria-live="polite">
+                    <div>
+                        <span class="banner-salida__etiqueta">HORA SUGERIDA DE SALIDA</span>
+                        <strong id="horaSugeridaTexto">Sal a las 07:05</strong>
+                        <p id="detalleSalidaTexto">Incluye 45 min de viaje estimado y 10 min de margen preventivo para llegar a las 08:00.</p>
+                    </div>
+                    <button type="button" id="btnGuardarFavorita" class="btn btn--azul">
+                        Guardar ruta frecuente
+                    </button>
+                </div>
 
-                <!-- REPRESENTACIÓN ESTÁTICA Y DEMOSTRATIVA DEL MAPA -->
+                <div id="listaRutas" class="resultados__grid"></div>
+
+                <!-- PANEL DE DETALLE PASO A PASO (ESTILO MOVIL) -->
+                <div id="detallePasoAPaso" class="detalle-trayecto">
+                    <div class="detalle-trayecto__cabecera">
+                        <div>
+                            <span class="etiqueta etiqueta--azul">ITINERARIO PASO A PASO</span>
+                            <h4 id="tituloDetalleRuta">Tramos de la ruta seleccionada</h4>
+                        </div>
+                        <button type="button" id="btnSimularAlertaRuta" class="btn btn--naranja">
+                            Simular congestion en esta ruta
+                        </button>
+                    </div>
+
+                    <div id="avisoRecalculo" class="aviso-recalculo" hidden>
+                        <div>
+                            <strong>Demora detectada en el eje principal (+12 min)</strong>
+                            <p>Puedes cambiar a la alternativa directa o adelantar tu salida 12 minutos.</p>
+                        </div>
+                        <button type="button" id="btnAplicarAlternativa" class="btn btn--azul">
+                            Cambiar a ruta alterna
+                        </button>
+                    </div>
+
+                    <ol id="listaTramos" class="linea-tiempo"></ol>
+                </div>
+
+                <!-- MAPA DE REFERENCIA -->
                 <div class="mapa-bloque">
                     <div class="mapa-bloque__cabecera">
                         <h4>Mapa de referencia en Lima Metropolitana</h4>
-                        <span id="etiquetaZonaMapa">Zona: San Miguel - Miraflores (ejemplo)</span>
+                        <span id="etiquetaZonaMapa">Zona: San Miguel - Miraflores</span>
                     </div>
 
-                    <div class="mapa-marco mapa-esquematico" role="img" aria-label="Esquema demostrativo de zonas de Lima Metropolitana. No representa calles ni una ruta geográfica exacta.">
-                        <div class="mapa-esquematico__fondo">
-                            <span class="mapa-zona mapa-zona--norte">NORTE</span>
-                            <span class="mapa-zona mapa-zona--centro">CENTRO</span>
-                            <span class="mapa-zona mapa-zona--sur">SUR</span>
-                            <span class="mapa-zona mapa-zona--este">ESTE</span>
-                            <span class="mapa-linea mapa-linea--principal"></span>
-                            <span class="mapa-linea mapa-linea--secundaria"></span>
-                            <span class="mapa-punto mapa-punto--origen">Origen</span>
-                            <span class="mapa-punto mapa-punto--destino">Destino</span>
-                        </div>
+                    <div class="mapa-marco">
+                        <iframe
+                            id="mapaRealLima"
+                            title="Mapa interactivo de referencia de Lima Metropolitana"
+                            width="100%"
+                            height="320"
+                            loading="lazy"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=-77.1050%2C-12.1350%2C-77.0150%2C-12.0650&layer=mapnik&marker=-12.1000%2C-77.0600">
+                        </iframe>
                     </div>
+
                     <p class="mapa-nota">
-                        Esquema visual estático de referencia. No representa calles, recorridos geográficos exactos, tráfico ni ubicación GPS en vivo.
+                        Mapa interactivo con zoom y desplazamiento. Los marcadores, tiempos y tarifas corresponden a datos demostrativos del prototipo.
                     </p>
                 </div>
             </div>
         </section>
 
-        <!-- MODOS DE TRANSPORTE -->
-        <section id="transporte" class="seccion seccion--gris">
+        <!-- SERVICIOS INTEGRADOS -->
+        <section id="servicios" class="seccion seccion--gris">
             <div class="contenedor">
                 <div class="seccion__titulo">
-                    <span class="etiqueta etiqueta--azul">TRANSPORTE EN LIMA</span>
-                    <h2>Servicios que puedes combinar</h2>
-                    <p>Pensado para los desplazamientos cotidianos en distintos distritos de Lima.</p>
+                    <span class="etiqueta etiqueta--azul">COBERTURA URBANA</span>
+                    <h2>Todo el sistema de transporte en una sola vista</h2>
+                    <p>Disenado para integrar el transporte formal masivo con las rutas tradicionales de Lima.</p>
                 </div>
 
                 <div class="grid-cuatro">
                     <article class="tarjeta">
                         <span class="tarjeta__codigo">01</span>
                         <h3>Buses y combis</h3>
-                        <p>Consulta referencias de recorridos urbanos y paraderos habituales.</p>
+                        <p>Identifica lineas urbanas habituales, paraderos de abordaje y tiempos aproximados de espera.</p>
                     </article>
 
                     <article class="tarjeta">
                         <span class="tarjeta__codigo">02</span>
                         <h3>Corredores</h3>
-                        <p>Revisa conexiones en ejes troncales como Javier Prado, Arequipa o Tacna-Garcilaso.</p>
+                        <p>Conecta ejes como Javier Prado, Arequipa o Tacna-Garcilaso con transbordos claros.</p>
                     </article>
 
                     <article class="tarjeta">
                         <span class="tarjeta__codigo">03</span>
                         <h3>Metropolitano</h3>
-                        <p>Planifica viajes combinando estaciones troncales con servicios alimentadores.</p>
+                        <p>Combina estaciones troncales y alimentadores calculando caminatas de conexion.</p>
                     </article>
 
                     <article class="tarjeta">
                         <span class="tarjeta__codigo">04</span>
                         <h3>Linea 1 del Metro</h3>
-                        <p>Integra estaciones del tren con rutas locales para llegar a zonas de estudio o trabajo.</p>
+                        <p>Integra estaciones del tren con buses locales hacia centros de estudio y trabajo.</p>
                     </article>
                 </div>
             </div>
@@ -193,28 +274,28 @@
         <section id="como-funciona" class="seccion">
             <div class="contenedor">
                 <div class="seccion__titulo">
-                    <span class="etiqueta etiqueta--azul">PROCESO</span>
+                    <span class="etiqueta etiqueta--azul">FLUJO EN 3 PASOS</span>
                     <h2>Como funciona Apuray</h2>
-                    <p>Tres pasos simples para revisar alternativas antes de salir de casa.</p>
+                    <p>Decisiones rapidas antes de salir de casa o mientras esperas en el paradero.</p>
                 </div>
 
                 <div class="grid-tres">
                     <article class="tarjeta">
-                        <span class="paso-numero">1</span>
-                        <h3>Define origen, destino y hora</h3>
-                        <p>Indica desde donde sales, a donde vas y a que hora necesitas movilizarte.</p>
+                        <span class="paso-numero">Paso 1</span>
+                        <h3>Define tu hora objetivo</h3>
+                        <p>Indica a que hora necesitas llegar y cuanto margen preventivo deseas considerar.</p>
                     </article>
 
                     <article class="tarjeta">
-                        <span class="paso-numero">2</span>
-                        <h3>Compara las opciones</h3>
-                        <p>Revisa duracion estimada, tarifa de referencia y cantidad de transbordos.</p>
+                        <span class="paso-numero">Paso 2</span>
+                        <h3>Elige la ruta hibrida</h3>
+                        <p>Compara tiempo total, costo en soles, cantidad de transbordos y tramos a pie.</p>
                     </article>
 
                     <article class="tarjeta">
-                        <span class="paso-numero">3</span>
-                        <h3>Consulta alertas y reportes</h3>
-                        <p>Observa avisos demostrativos de congestion o saturacion para salir con margen.</p>
+                        <span class="paso-numero">Paso 3</span>
+                        <h3>Revisa y reporta alertas</h3>
+                        <p>Consulta incidencias recientes por zona y comparte reportes rapidos en segundos.</p>
                     </article>
                 </div>
             </div>
@@ -225,60 +306,86 @@
             <div class="contenedor">
                 <div class="alertas-cabecera">
                     <div>
-                        <span class="etiqueta etiqueta--azul">AVISOS DE EJEMPLO</span>
-                        <h2>Alertas y reportes comunitarios</h2>
-                        <p>Informacion demostrativa sobre tramos con demoras o afluencia.</p>
+                        <span class="etiqueta etiqueta--azul">COMUNIDAD EN RUTA</span>
+                        <h2>Alertas y reportes en vivo</h2>
+                        <p>Filtra avisos por severidad o registra una incidencia de prueba.</p>
                     </div>
-                    <button type="button" id="btnAbrirReporte" class="btn btn--naranja">
-                        Reportar incidencia
-                    </button>
+                    <div class="alertas-controles">
+                        <div class="filtros-alerta" role="group" aria-label="Filtrar alertas">
+                            <button type="button" class="btn-filtro activo" data-filtro="todas">Todas</button>
+                            <button type="button" class="btn-filtro" data-filtro="alta">Congestion alta</button>
+                            <button type="button" class="btn-filtro" data-filtro="media">Paradero saturado</button>
+                            <button type="button" class="btn-filtro" data-filtro="baja">Flujo regular</button>
+                        </div>
+                        <button type="button" id="btnAbrirReporte" class="btn btn--naranja">
+                            + Reportar incidencia
+                        </button>
+                    </div>
                 </div>
 
                 <div id="listaAlertas" class="grid-tres">
-                    <article class="alerta alerta--alta">
-                        <span class="etiqueta-estado estado--alta">Congestion alta</span>
+                    <article class="alerta alerta--alta" data-nivel="alta">
+                        <div class="alerta__top">
+                            <span class="etiqueta-estado estado--alta">Congestion alta</span>
+                            <span class="alerta__tiempo">Hace 6 min</span>
+                        </div>
                         <h3>Av. Javier Prado Este</h3>
-                        <p>Avance lento hacia Surco en hora punta. Considera unos 12 minutos adicionales.</p>
-                        <small>Ejemplo demostrativo · Hace 6 min</small>
+                        <p>Avance lento hacia Surco por hora punta. Considera +12 min adicionales o toma corredor alterno.</p>
+                        <div class="alerta__pie">
+                            <small>Causa: Trafico vehicular</small>
+                            <button type="button" class="btn-confirmar" data-votos="14">Confirmar (14)</button>
+                        </div>
                     </article>
 
-                    <article class="alerta alerta--media">
-                        <span class="etiqueta-estado estado--media">Paradero saturado</span>
+                    <article class="alerta alerta--media" data-nivel="media">
+                        <div class="alerta__top">
+                            <span class="etiqueta-estado estado--media">Paradero saturado</span>
+                            <span class="alerta__tiempo">Hace 11 min</span>
+                        </div>
                         <h3>Paradero Angamos</h3>
-                        <p>Mayor espera de pasajeros en horas de ingreso. Revisa puntos cercanos si es posible.</p>
-                        <small>Ejemplo demostrativo · Hace 11 min</small>
+                        <p>Cola extensa en horario de ingreso. Revisa el paradero siguiente a 2 cuadras.</p>
+                        <div class="alerta__pie">
+                            <small>Causa: Alta demanda</small>
+                            <button type="button" class="btn-confirmar" data-votos="9">Confirmar (9)</button>
+                        </div>
                     </article>
 
-                    <article class="alerta alerta--baja">
-                        <span class="etiqueta-estado estado--baja">Circulacion regular</span>
+                    <article class="alerta alerta--baja" data-nivel="baja">
+                        <div class="alerta__top">
+                            <span class="etiqueta-estado estado--baja">Flujo regular</span>
+                            <span class="alerta__tiempo">Hace 4 min</span>
+                        </div>
                         <h3>Av. Universitaria</h3>
-                        <p>Tramo con flujo habitual entre San Miguel y zonas universitarias.</p>
-                        <small>Ejemplo demostrativo · Hace 4 min</small>
+                        <p>Circulacion fluida entre San Miguel y zona universitaria sin desvio reportado.</p>
+                        <div class="alerta__pie">
+                            <small>Causa: Via despejada</small>
+                            <button type="button" class="btn-confirmar" data-votos="6">Confirmar (6)</button>
+                        </div>
                     </article>
                 </div>
             </div>
         </section>
 
-        <!-- TESTIMONIOS -->
+        <!-- PERFILES DE USO -->
         <section class="seccion">
             <div class="contenedor">
                 <div class="seccion__titulo">
-                    <span class="etiqueta etiqueta--azul">PERFILES DE USO</span>
-                    <h2>Perfiles de uso ilustrativos</h2>\n                    <p>Los siguientes perfiles son ejemplos académicos y no corresponden a testimonios verificados.</p>
+                    <span class="etiqueta etiqueta--azul">SEGMENTOS DE USUARIOS</span>
+                    <h2>Pensado para quienes se mueven cada dia por Lima</h2>
                 </div>
 
                 <div class="grid-tres">
                     <article class="tarjeta">
                         <p class="testimonio__texto">
-                            "Antes combinaba dos buses sin saber cual convenia mas. Ver el tiempo y los transbordos juntos ayuda a decidir mas rapido."
+                            "Saber a que hora exacta salir y que margen tomar evita llegar tarde a clases cuando hay obras o trafico."
                         </p>
                         <strong class="testimonio__autor">Camila R.</strong>
-                        <span class="testimonio__rol">Estudiante · San Miguel</span>
+                        <span class="testimonio__rol">Estudiante universitaria · San Miguel</span>
                     </article>
 
                     <article class="tarjeta">
                         <p class="testimonio__texto">
-                            "Saber si hay congestion en una avenida principal antes de salir evita llegar tarde a practicas o reuniones."
+                            "Comparar tarifa y tiempo entre corredor y bus tradicional me ayuda a no gastar de mas en taxi por apuro."
                         </p>
                         <strong class="testimonio__autor">Diego M.</strong>
                         <span class="testimonio__rol">Practicante · Miraflores</span>
@@ -286,7 +393,7 @@
 
                     <article class="tarjeta">
                         <p class="testimonio__texto">
-                            "Tener claro donde hacer transbordo y revisar avisos en un mismo lugar hace mas sencillo el trayecto."
+                            "Ver donde hacer el transbordo y cuanto toca caminar reduce la incertidumbre en horas punta."
                         </p>
                         <strong class="testimonio__autor">Lucia T.</strong>
                         <span class="testimonio__rol">Pasajera frecuente · Los Olivos</span>
@@ -300,37 +407,37 @@
             <div class="contenedor contenedor--angosto">
                 <div class="seccion__titulo">
                     <span class="etiqueta etiqueta--azul">PREGUNTAS FRECUENTES</span>
-                    <h2>Dudas comunes</h2>
+                    <h2>Dudas comunes sobre Apuray</h2>
                 </div>
 
                 <div class="faq">
                     <div class="faq__item">
                         <button type="button" class="faq__pregunta" aria-expanded="false">
-                            Apuray tiene algun costo para el pasajero?
-                            <span class="faq__signo">+</span>
+                            <span>Apuray tiene algun costo para el pasajero?</span>
+                            <span class="faq__signo" aria-hidden="true">+</span>
                         </button>
                         <div class="faq__respuesta" hidden>
-                            <p>No. La consulta de rutas, comparacion de alternativas y revision de alertas esta pensada sin costo para los usuarios.</p>
+                            <p>No. La planificacion de rutas, el calculo de hora sugerida de salida y la consulta de alertas son gratuitos para los pasajeros.</p>
                         </div>
                     </div>
 
                     <div class="faq__item">
                         <button type="button" class="faq__pregunta" aria-expanded="false">
-                            Los datos de tiempo, tarifa y mapa son en tiempo real?
-                            <span class="faq__signo">+</span>
+                            <span>Como se calcula la hora sugerida de salida?</span>
+                            <span class="faq__signo" aria-hidden="true">+</span>
                         </button>
                         <div class="faq__respuesta" hidden>
-                            <p>No. Esta landing page es un prototipo academico; los tiempos, tarifas, reportes y ubicaciones del mapa son demostrativos.</p>
+                            <p>Se resta la duracion estimada del recorrido y un margen preventivo configurable a la hora objetivo en la que necesitas llegar.</p>
                         </div>
                     </div>
 
                     <div class="faq__item">
                         <button type="button" class="faq__pregunta" aria-expanded="false">
-                            En que zonas esta enfocada la propuesta?
-                            <span class="faq__signo">+</span>
+                            <span>Los datos mostrados en esta web son en tiempo real?</span>
+                            <span class="faq__signo" aria-hidden="true">+</span>
                         </button>
                         <div class="faq__respuesta" hidden>
-                            <p>Esta enfocada en rutas y ejes de transporte publico de Lima Metropolitana.</p>
+                            <p>No. Esta landing page es un prototipo academico funcional; los tiempos, tarifas y alertas permiten probar la experiencia de forma demostrativa.</p>
                         </div>
                     </div>
                 </div>
@@ -342,7 +449,7 @@
             <div class="contenedor descarga__contenido">
                 <div>
                     <h2>Lleva Apuray en tu celular</h2>
-                    <p>Versiones para Android e iOS en etapa de diseño y validación académica. No hay archivos de instalación disponibles.</p>
+                    <p>Diseno optimizado para uso con una mano (Thumb Zone) en Android e iOS.</p>
                 </div>
                 <div class="descarga__botones">
                     <button type="button" class="btn btn--naranja btn-descarga" data-plataforma="Android">
@@ -352,7 +459,7 @@
                         Descargar iOS
                     </button>
                 </div>
-                <p id="mensajeDescarga" class="descarga__aviso" role="status" aria-live="polite" hidden></p>
+                <p id="mensajeDescarga" class="descarga__aviso" role="status" hidden></p>
             </div>
         </section>
 
@@ -360,32 +467,31 @@
         <section id="contacto" class="seccion">
             <div class="contenedor contacto__grid">
                 <div>
-                    <span class="etiqueta etiqueta--azul">CONTACTO</span>
+                    <span class="etiqueta etiqueta--azul">CONTACTO Y SUGERENCIAS</span>
                     <h2>Escribenos tus comentarios</h2>
                     <p>
-                        Si deseas compartir observaciones sobre rutas, paraderos o funciones de la landing,
-                        puedes dejar tu mensaje aqui.
+                        Comparte observaciones sobre paraderos, combinaciones de rutas o mejoras para la aplicacion en Lima Metropolitana.
                     </p>
                 </div>
 
-                <form id="formularioContacto" class="formulario-caja">
+                <form id="formularioContacto" class="formulario-caja" novalidate>
                     <div class="campo">
-                        <label for="nombreContacto">Nombre</label>
-                        <input type="text" id="nombreContacto" required placeholder="Tu nombre">
+                        <label for="nombreContacto">Nombre completo</label>
+                        <input type="text" id="nombreContacto" placeholder="Tu nombre" required>
                     </div>
 
                     <div class="campo">
                         <label for="correoContacto">Correo electronico</label>
-                        <input type="email" id="correoContacto" required placeholder="correo@ejemplo.com">
+                        <input type="email" id="correoContacto" placeholder="correo@ejemplo.com" required>
                     </div>
 
                     <div class="campo">
                         <label for="mensajeContacto">Mensaje</label>
-                        <textarea id="mensajeContacto" required rows="4" placeholder="Escribe tu comentario o sugerencia"></textarea>
+                        <textarea id="mensajeContacto" rows="4" placeholder="Escribe tu comentario o sugerencia" required></textarea>
                     </div>
 
                     <button type="submit" class="btn btn--azul btn--ancho">Enviar mensaje</button>
-                    <p id="feedbackContacto" class="aviso-exito" role="status" aria-live="polite" hidden></p>
+                    <p id="feedbackContacto" class="aviso-exito" role="status" hidden></p>
                 </form>
             </div>
         </section>
@@ -396,47 +502,48 @@
         <div class="contenedor pie__contenido">
             <div>
                 <strong>Apuray · TransitPath Solutions</strong>
-                <p>Lima Metropolitana, Peru · Prototipo academico.</p>
+                <p>Lima Metropolitana, Peru · Prototipo academico HCI for UX Design.</p>
             </div>
             <nav class="pie__enlaces" aria-label="Enlaces del pie de pagina">
                 <a href="#planificador">Planificar</a>
-                <a href="#transporte">Transporte</a>
+                <a href="#servicios">Servicios</a>
                 <a href="#alertas">Alertas</a>
                 <a href="#contacto">Contacto</a>
             </nav>
         </div>
     </footer>
 
-    <!-- MODAL DE REPORTE -->
+    <!-- MODAL DE REPORTE EXPRESS -->
     <div id="modalReporte" class="modal" hidden>
-        <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="tituloModal" aria-describedby="descripcionModal" tabindex="-1">
+        <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
             <div class="modal__cabecera">
-                <h3 id="tituloModal">Registrar reporte de ejemplo</h3>
-                <button type="button" id="btnCerrarModal" class="modal__cerrar" aria-label="Cerrar">x</button>
+                <h3 id="tituloModal">Reporte express en ruta</h3>
+                <button type="button" id="btnCerrarModal" class="modal__cerrar" aria-label="Cerrar ventana">x</button>
             </div>
-            <p id="descripcionModal" class="modal__descripcion">El aviso se agrega solo a esta vista mientras la página permanezca abierta. No se envía a un servidor.</p>
 
-            <form id="formularioReporte">
+            <form id="formularioReporte" novalidate>
                 <div class="campo">
-                    <label for="tipoIncidencia">Tipo de aviso</label>
+                    <label for="tipoIncidencia">Tipo de incidencia</label>
                     <select id="tipoIncidencia">
-                        <option value="Congestion alta">Congestion alta</option>
-                        <option value="Paradero saturado">Paradero saturado</option>
-                        <option value="Unidad demorada">Unidad demorada</option>
+                        <option value="alta">Congestion alta</option>
+                        <option value="media">Paradero saturado</option>
+                        <option value="baja">Flujo regular</option>
                     </select>
                 </div>
 
                 <div class="campo">
-                    <label for="ubicacionIncidencia">Avenida o paradero</label>
-                    <input type="text" id="ubicacionIncidencia" required placeholder="Ej. Av. Arequipa cdra. 24" required>
+                    <label for="ubicacionIncidencia">Avenida, cruce o paradero</label>
+                    <input type="text" id="ubicacionIncidencia" placeholder="Ej. Av. Arequipa cdra. 24" required>
                 </div>
 
                 <div class="campo">
                     <label for="detalleIncidencia">Descripcion breve</label>
-                    <input type="text" id="detalleIncidencia" required placeholder="Ej. Trafico lento en sentido norte a sur" required>
+                    <input type="text" id="detalleIncidencia" placeholder="Ej. Trafico lento en sentido norte a sur" required>
                 </div>
 
-                <button type="submit" class="btn btn--naranja btn--ancho">Agregar aviso de prueba</button>
+                <p id="errorReporte" class="aviso-error" role="alert" hidden></p>
+
+                <button type="submit" class="btn btn--naranja btn--ancho">Publicar reporte</button>
             </form>
         </div>
     </div>
