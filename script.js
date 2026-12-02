@@ -1,322 +1,452 @@
-// Apuray - interacciones demostrativas con JavaScript puro.
-// No utiliza backend, almacenamiento persistente, GPS ni cálculo real de rutas.
-
+// Controles de navegacion y accesibilidad
 const btnMenu = document.getElementById("btnMenu");
 const menuPrincipal = document.getElementById("menuPrincipal");
-const btnTamanoTexto = document.getElementById("btnTamanoTexto");
 
 btnMenu.addEventListener("click", function () {
     const abierto = menuPrincipal.classList.toggle("abierto");
-    btnMenu.setAttribute("aria-expanded", String(abierto));
+    btnMenu.setAttribute("aria-expanded", abierto);
 });
 
-menuPrincipal.querySelectorAll("a").forEach(function (enlace) {
-    enlace.addEventListener("click", function () {
-        menuPrincipal.classList.remove("abierto");
-        btnMenu.setAttribute("aria-expanded", "false");
-    });
-});
-
+const btnTamanoTexto = document.getElementById("btnTamanoTexto");
 btnTamanoTexto.addEventListener("click", function () {
     const activo = document.body.classList.toggle("letra-grande");
-    btnTamanoTexto.setAttribute("aria-pressed", String(activo));
-    btnTamanoTexto.textContent = activo ? "Letra normal" : "Letra más grande";
+    btnTamanoTexto.setAttribute("aria-pressed", activo);
+    btnTamanoTexto.textContent = activo ? "Letra normal" : "Letra mas grande";
 });
 
-// Planificador: genera alternativas fijas de demostración, no rutas calculadas.
+const btnAltoContraste = document.getElementById("btnAltoContraste");
+btnAltoContraste.addEventListener("click", function () {
+    const activo = document.body.classList.toggle("alto-contraste");
+    btnAltoContraste.setAttribute("aria-pressed", activo);
+    btnAltoContraste.textContent = activo ? "Contraste estandar" : "Alto contraste";
+});
+
+// Planificador de rutas, hora sugerida de salida y tramos
 const formularioRuta = document.getElementById("formularioRuta");
 const inputOrigen = document.getElementById("origen");
 const inputDestino = document.getElementById("destino");
+const selectTipoHora = document.getElementById("tipoHora");
 const inputHora = document.getElementById("hora");
+const selectMargen = document.getElementById("margenSeguridad");
 const errorRuta = document.getElementById("errorRuta");
-const resultadosBloque = document.getElementById("resultadosBloque");
+
 const subtituloResultados = document.getElementById("subtituloResultados");
+const horaSugeridaTexto = document.getElementById("horaSugeridaTexto");
+const detalleSalidaTexto = document.getElementById("detalleSalidaTexto");
 const listaRutas = document.getElementById("listaRutas");
+const tituloDetalleRuta = document.getElementById("tituloDetalleRuta");
+const listaTramos = document.getElementById("listaTramos");
+const mapaRealLima = document.getElementById("mapaRealLima");
 const etiquetaZonaMapa = document.getElementById("etiquetaZonaMapa");
+const avisoRecalculo = document.getElementById("avisoRecalculo");
 
 let rutasActuales = [];
-let criterioActual = "recomendada";
+let rutaActivaIndex = 0;
 
-function obtenerZonaReferencia(origen, destino) {
+document.getElementById("btnIntercambiar").addEventListener("click", function () {
+    const temp = inputOrigen.value;
+    inputOrigen.value = inputDestino.value;
+    inputDestino.value = temp;
+});
+
+function calcularHoraConOffset(horaStr, deltaMinutos) {
+    const partes = horaStr.split(":");
+    const horas = parseInt(partes[0], 10);
+    const minutos = parseInt(partes[1], 10);
+    let total = (horas * 60 + minutos + deltaMinutos) % 1440;
+    if (total < 0) total += 1440;
+    const hFinal = String(Math.floor(total / 60)).padStart(2, "0");
+    const mFinal = String(total % 60).padStart(2, "0");
+    return hFinal + ":" + mFinal;
+}
+
+function obtenerUrlMapa(origen, destino) {
     const texto = (origen + " " + destino).toLowerCase();
+
     if (texto.includes("monterrico") || texto.includes("villa") || texto.includes("surco") || texto.includes("molina")) {
-        return "Zona Sur / Este de Lima (referencia)";
+        return {
+            zona: "Zona Sur / Este de Lima (referencia)",
+            url: "https://www.openstreetmap.org/export/embed.html?bbox=-77.0150%2C-12.1650%2C-76.9200%2C-12.0750&layer=mapnik&marker=-12.1041%2C-76.9636"
+        };
     }
-    if (texto.includes("olivos") || texto.includes("smp") || texto.includes("martín") || texto.includes("martin") || texto.includes("norte")) {
-        return "Zona Norte / Centro de Lima (referencia)";
+
+    if (texto.includes("olivos") || texto.includes("smp") || texto.includes("martin") || texto.includes("norte")) {
+        return {
+            zona: "Zona Norte / Centro de Lima (referencia)",
+            url: "https://www.openstreetmap.org/export/embed.html?bbox=-77.0950%2C-12.0650%2C-77.0150%2C-11.9800&layer=mapnik&marker=-12.0150%2C-77.0550"
+        };
     }
-    return "Zona Oeste / Centro-Sur de Lima (referencia)";
+
+    return {
+        zona: "Zona Oeste / Centro-Sur de Lima (referencia)",
+        url: "https://www.openstreetmap.org/export/embed.html?bbox=-77.1050%2C-12.1350%2C-77.0150%2C-12.0650&layer=mapnik&marker=-12.1000%2C-77.0600"
+    };
 }
 
 function actualizarMapa(origen, destino) {
-    etiquetaZonaMapa.textContent = obtenerZonaReferencia(origen, destino);
+    const info = obtenerUrlMapa(origen, destino);
+    mapaRealLima.src = info.url;
+    etiquetaZonaMapa.textContent = info.zona;
 }
 
-function generarRutas(origen, destino, hora) {
+function generarRutas(origen, destino) {
     return [
         {
             tipo: "recomendada",
             etiqueta: "Recomendada",
-            servicio: "Corredor + conexión local",
+            servicio: "Corredor + Bus local",
             minutos: 45,
+            rango: "40 - 50 min",
             tarifa: 3.50,
-            transbordos: "1 transbordo",
-            detalle: "Salida desde " + origen + " a las " + hora + ", conexión por eje principal y tramo final hacia " + destino + "."
+            transbordos: 1,
+            detalle: "Equilibrio entre puntualidad y costo combinando eje troncal con paradero cercano.",
+            tramos: [
+                { modo: "Caminata · 5 min", titulo: "Salida desde " + origen, desc: "Camina 350 m hacia el paradero principal del corredor." },
+                { modo: "Corredor · 28 min", titulo: "Tramo troncal", desc: "Aborda unidad troncal hasta el punto de transbordo." },
+                { modo: "Bus local · 12 min", titulo: "Conexion hacia " + destino, desc: "Transbordo directo de 1 cuadra y llegada al destino." }
+            ]
         },
         {
             tipo: "rapida",
-            etiqueta: "Más rápida",
-            servicio: "Troncal / ruta directa",
+            etiqueta: "Mas rapida",
+            servicio: "Troncal Metropolitano / Expreso",
             minutos: 36,
+            rango: "32 - 42 min",
             tarifa: 4.20,
-            transbordos: "1 transbordo",
-            detalle: "Recorrido de referencia hacia una estación o vía troncal para reducir el tiempo estimado hacia " + destino + "."
+            transbordos: 1,
+            detalle: "Menor tiempo total usando carril segregado en hora punta.",
+            tramos: [
+                { modo: "Alimentador · 10 min", titulo: "Acceso desde " + origen, desc: "Ingreso rapido hacia estacion troncal." },
+                { modo: "Expreso · 20 min", titulo: "Via exclusiva", desc: "Recorrido directo con paradas seleccionadas." },
+                { modo: "Caminata · 6 min", titulo: "Llegada a " + destino, desc: "Caminata final de 450 m senalizada." }
+            ]
         },
         {
             tipo: "economica",
-            etiqueta: "Más económica",
-            servicio: "Línea urbana única",
+            etiqueta: "Mas economica",
+            servicio: "Linea urbana directa",
             minutos: 58,
+            rango: "52 - 68 min",
             tarifa: 2.00,
-            transbordos: "Sin transbordos",
-            detalle: "Trayecto demostrativo de " + origen + " a " + destino + " en una sola unidad con menor tarifa referencial."
+            transbordos: 0,
+            detalle: "Una sola unidad sin transbordos y con la menor tarifa referencial.",
+            tramos: [
+                { modo: "Caminata · 4 min", titulo: "Paradero inicial en " + origen, desc: "Abordaje en avenida principal." },
+                { modo: "Bus urbano · 50 min", titulo: "Ruta continua sin transbordos", desc: "Recorrido directo por avenidas conectadas." },
+                { modo: "Caminata · 4 min", titulo: "Descenso en " + destino, desc: "Paradero final a 2 cuadras del destino." }
+            ]
         }
     ];
 }
 
-function ordenarRutas(lista, criterio) {
-    const copia = lista.slice();
-    if (criterio === "rapida") copia.sort(function (a, b) { return a.minutos - b.minutos; });
-    if (criterio === "economica") copia.sort(function (a, b) { return a.tarifa - b.tarifa; });
-    return copia;
+function actualizarBannerSalida(ruta) {
+    const tipo = selectTipoHora.value;
+    const hora = inputHora.value || "08:00";
+    const margen = parseInt(selectMargen.value, 10) || 10;
+
+    if (tipo === "llegada") {
+        const horaSalida = calcularHoraConOffset(hora, -(ruta.minutos + margen));
+        horaSugeridaTexto.textContent = "Sal a las " + horaSalida;
+        detalleSalidaTexto.textContent = "Considera " + ruta.minutos + " min de viaje (" + ruta.rango + ") + " + margen + " min de margen preventivo para llegar a las " + hora + ".";
+    } else {
+        const horaLlegada = calcularHoraConOffset(hora, ruta.minutos);
+        horaSugeridaTexto.textContent = "Llegada estimada: " + horaLlegada;
+        detalleSalidaTexto.textContent = "Saliendo a las " + hora + " con un recorrido estimado de " + ruta.minutos + " min (" + ruta.rango + ").";
+    }
 }
 
-function crearElemento(etiqueta, clase, texto) {
-    const elemento = document.createElement(etiqueta);
-    if (clase) elemento.className = clase;
-    if (texto !== undefined) elemento.textContent = texto;
-    return elemento;
+function renderizarDetalleTramos(ruta) {
+    tituloDetalleRuta.textContent = ruta.servicio + " (" + ruta.rango + " · S/ " + ruta.tarifa.toFixed(2) + ")";
+    listaTramos.innerHTML = "";
+
+    ruta.tramos.forEach(function (tramo, idx) {
+        const li = document.createElement("li");
+        li.className = idx === 1 ? "tramo-item tramo-item--transbordo" : "tramo-item";
+        li.innerHTML =
+            '<span class="tramo-item__modo">' + tramo.modo + '</span>' +
+            '<strong>' + tramo.titulo + '</strong>' +
+            '<span>' + tramo.desc + '</span>';
+        listaTramos.appendChild(li);
+    });
 }
 
 function renderizarRutas(lista) {
-    listaRutas.replaceChildren();
+    listaRutas.innerHTML = "";
 
     lista.forEach(function (ruta, indice) {
-        const card = crearElemento("article", "ruta-card" + (indice === 0 ? " seleccionada" : ""));
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.setAttribute("aria-pressed", indice === 0 ? "true" : "false");
-        card.setAttribute("aria-label", ruta.etiqueta + ": " + ruta.servicio + ", " + ruta.minutos + " minutos, tarifa referencial " + ruta.tarifa.toFixed(2) + " soles");
+        const card = document.createElement("article");
+        card.className = indice === rutaActivaIndex ? "ruta-card seleccionada" : "ruta-card";
+        card.setAttribute("tabindex", "0");
 
-        const top = crearElemento("div", "ruta-card__top");
-        top.appendChild(crearElemento("span", "ruta-card__tag", ruta.etiqueta));
-        top.appendChild(crearElemento("strong", "", ruta.minutos + " min"));
-        card.appendChild(top);
-        card.appendChild(crearElemento("h4", "", ruta.servicio));
+        const textoTransbordos = ruta.transbordos === 0 ? "Sin transbordos" : ruta.transbordos + " transbordo";
 
-        const listaDetalle = crearElemento("ul", "ruta-card__lista");
-        const tarifa = crearElemento("li");
-        tarifa.appendChild(crearElemento("strong", "", "Tarifa ref.: "));
-        tarifa.appendChild(document.createTextNode("S/ " + ruta.tarifa.toFixed(2)));
-        const transbordos = crearElemento("li");
-        transbordos.appendChild(crearElemento("strong", "", "Transbordos: "));
-        transbordos.appendChild(document.createTextNode(ruta.transbordos));
-        listaDetalle.append(tarifa, transbordos);
-        card.appendChild(listaDetalle);
-        card.appendChild(crearElemento("div", "ruta-card__detalle", ruta.detalle));
+        card.innerHTML =
+            '<div class="ruta-card__top">' +
+                '<span class="ruta-card__tag">' + ruta.etiqueta + '</span>' +
+                '<strong>' + ruta.minutos + ' min</strong>' +
+            '</div>' +
+            '<h4>' + ruta.servicio + '</h4>' +
+            '<ul class="ruta-card__lista">' +
+                '<li><strong>Rango estimado:</strong> ' + ruta.rango + '</li>' +
+                '<li><strong>Tarifa ref.:</strong> S/ ' + ruta.tarifa.toFixed(2) + '</li>' +
+                '<li><strong>Conexion:</strong> ' + textoTransbordos + '</li>' +
+            '</ul>' +
+            '<div class="ruta-card__detalle">' + ruta.detalle + '</div>';
 
-        function seleccionar() {
-            listaRutas.querySelectorAll(".ruta-card").forEach(function (item) {
+        function seleccionarTarjeta() {
+            rutaActivaIndex = indice;
+            document.querySelectorAll(".ruta-card").forEach(function (item) {
                 item.classList.remove("seleccionada");
-                item.setAttribute("aria-pressed", "false");
             });
             card.classList.add("seleccionada");
-            card.setAttribute("aria-pressed", "true");
+            actualizarBannerSalida(ruta);
+            renderizarDetalleTramos(ruta);
         }
-        card.addEventListener("click", seleccionar);
-        card.addEventListener("keydown", function (event) {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                seleccionar();
+
+        card.addEventListener("click", seleccionarTarjeta);
+        card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                seleccionarTarjeta();
             }
         });
+
         listaRutas.appendChild(card);
     });
+
+    if (lista[rutaActivaIndex]) {
+        actualizarBannerSalida(lista[rutaActivaIndex]);
+        renderizarDetalleTramos(lista[rutaActivaIndex]);
+    }
 }
 
-function actualizarResultados(origen, destino, hora) {
-    rutasActuales = generarRutas(origen, destino, hora);
-    criterioActual = "recomendada";
-    document.querySelectorAll(".btn-orden").forEach(function (boton) {
-        const activo = boton.dataset.orden === criterioActual;
-        boton.classList.toggle("activo", activo);
-        boton.setAttribute("aria-pressed", String(activo));
-    });
-    subtituloResultados.textContent = 'De "' + origen + '" hacia "' + destino + '" · Salida: ' + hora + " (ejemplo)";
-    renderizarRutas(ordenarRutas(rutasActuales, criterioActual));
+function ejecutarBusqueda(origen, destino, hora) {
+    rutaActivaIndex = 0;
+    avisoRecalculo.hidden = true;
+    rutasActuales = generarRutas(origen, destino);
+    const etiquetaHora = selectTipoHora.value === "llegada" ? "Meta de llegada: " : "Salida: ";
+    subtituloResultados.textContent = 'De "' + origen + '" hacia "' + destino + '" · ' + etiquetaHora + hora;
+    renderizarRutas(rutasActuales);
     actualizarMapa(origen, destino);
 }
 
-// Estado inicial demostrativo.
-actualizarResultados("San Miguel", "Miraflores", "07:30");
+// Carga inicial
+ejecutarBusqueda("San Miguel", "Miraflores", "08:00");
 
 document.querySelectorAll(".chip-ejemplo").forEach(function (chip) {
     chip.addEventListener("click", function () {
         inputOrigen.value = chip.dataset.origen;
         inputDestino.value = chip.dataset.destino;
         inputHora.value = chip.dataset.hora;
+        selectTipoHora.value = chip.dataset.modo;
         errorRuta.hidden = true;
-        actualizarResultados(chip.dataset.origen, chip.dataset.destino, chip.dataset.hora);
+        ejecutarBusqueda(chip.dataset.origen, chip.dataset.destino, chip.dataset.hora);
     });
 });
 
 formularioRuta.addEventListener("submit", function (event) {
     event.preventDefault();
+
     const origen = inputOrigen.value.trim();
     const destino = inputDestino.value.trim();
     const hora = inputHora.value;
 
     if (!origen || !destino || !hora) {
-        errorRuta.textContent = "Completa punto de partida, destino y hora de salida.";
+        errorRuta.textContent = "Completa punto de partida, destino y hora.";
         errorRuta.hidden = false;
         return;
     }
 
     errorRuta.hidden = true;
-    actualizarResultados(origen, destino, hora);
-    resultadosBloque.scrollIntoView({ behavior: "smooth", block: "start" });
+    ejecutarBusqueda(origen, destino, hora);
+    document.getElementById("resultadosBloque").scrollIntoView({ behavior: "smooth" });
 });
 
 document.querySelectorAll(".btn-orden").forEach(function (boton) {
-    boton.setAttribute("aria-pressed", String(boton.dataset.orden === criterioActual));
     boton.addEventListener("click", function () {
-        criterioActual = boton.dataset.orden;
-        document.querySelectorAll(".btn-orden").forEach(function (otro) {
-            const activo = otro === boton;
-            otro.classList.toggle("activo", activo);
-            otro.setAttribute("aria-pressed", String(activo));
+        document.querySelectorAll(".btn-orden").forEach(function (b) {
+            b.classList.remove("activo");
         });
-        renderizarRutas(ordenarRutas(rutasActuales, criterioActual));
+        boton.classList.add("activo");
+
+        const criterio = boton.dataset.orden;
+        const copia = rutasActuales.slice();
+
+        if (criterio === "rapida") {
+            copia.sort(function (a, b) { return a.minutos - b.minutos; });
+        } else if (criterio === "economica") {
+            copia.sort(function (a, b) { return a.tarifa - b.tarifa; });
+        } else if (criterio === "menosTransbordos") {
+            copia.sort(function (a, b) { return a.transbordos - b.transbordos; });
+        }
+
+        rutaActivaIndex = 0;
+        rutasActuales = copia;
+        renderizarRutas(rutasActuales);
     });
 });
 
-// Reportes: se agregan solo al DOM actual; no se guardan ni se envían.
+// Guardar ruta frecuente y simulacion de recalculo por alerta
+document.getElementById("btnGuardarFavorita").addEventListener("click", function () {
+    const origen = inputOrigen.value.trim() || "San Miguel";
+    const destino = inputDestino.value.trim() || "Miraflores";
+    this.textContent = "Guardada (" + origen + " → " + destino + ")";
+});
+
+document.getElementById("btnSimularAlertaRuta").addEventListener("click", function () {
+    avisoRecalculo.hidden = false;
+});
+
+document.getElementById("btnAplicarAlternativa").addEventListener("click", function () {
+    const idxRapida = rutasActuales.findIndex(function (r) { return r.tipo === "rapida"; });
+    if (idxRapida !== -1) {
+        rutaActivaIndex = idxRapida;
+        renderizarRutas(rutasActuales);
+    }
+    avisoRecalculo.hidden = true;
+});
+
+// Filtros, confirmaciones y modal de reportes comunitarios
 const modalReporte = document.getElementById("modalReporte");
-const cajaModal = modalReporte.querySelector(".modal__caja");
 const btnAbrirReporte = document.getElementById("btnAbrirReporte");
 const btnCerrarModal = document.getElementById("btnCerrarModal");
 const formularioReporte = document.getElementById("formularioReporte");
 const listaAlertas = document.getElementById("listaAlertas");
-let elementoAnteriorModal = null;
+const errorReporte = document.getElementById("errorReporte");
 
-function abrirModal() {
-    elementoAnteriorModal = document.activeElement;
+btnAbrirReporte.addEventListener("click", function () {
+    errorReporte.hidden = true;
     modalReporte.hidden = false;
-    cajaModal.focus();
-    document.getElementById("ubicacionIncidencia").focus();
-}
+});
 
-function cerrarModal() {
+btnCerrarModal.addEventListener("click", function () {
     modalReporte.hidden = true;
-    formularioReporte.reset();
-    if (elementoAnteriorModal) elementoAnteriorModal.focus();
-}
-
-btnAbrirReporte.addEventListener("click", abrirModal);
-btnCerrarModal.addEventListener("click", cerrarModal);
-
-modalReporte.addEventListener("click", function (event) {
-    if (event.target === modalReporte) cerrarModal();
 });
-document.addEventListener("keydown", function (event) {
-    if (modalReporte.hidden) return;
 
-    if (event.key === "Escape") {
-        cerrarModal();
-        return;
-    }
+document.querySelectorAll(".btn-filtro").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        document.querySelectorAll(".btn-filtro").forEach(function (b) { b.classList.remove("activo"); });
+        btn.classList.add("activo");
+        const filtro = btn.dataset.filtro;
 
-    // Mantiene la navegación por teclado dentro del diálogo abierto.
-    if (event.key === "Tab") {
-        const elementos = Array.from(cajaModal.querySelectorAll(
-            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )).filter(function (elemento) {
-            return elemento.offsetParent !== null;
+        document.querySelectorAll("#listaAlertas .alerta").forEach(function (alerta) {
+            alerta.hidden = filtro !== "todas" && alerta.dataset.nivel !== filtro;
         });
-
-        if (!elementos.length) {
-            event.preventDefault();
-            cajaModal.focus();
-            return;
-        }
-
-        const primero = elementos[0];
-        const ultimo = elementos[elementos.length - 1];
-
-        if (event.shiftKey && document.activeElement === primero) {
-            event.preventDefault();
-            ultimo.focus();
-        } else if (!event.shiftKey && document.activeElement === ultimo) {
-            event.preventDefault();
-            primero.focus();
-        }
-    }
-});
-
-formularioReporte.addEventListener("submit", function (event) {
-    event.preventDefault();
-    const tipo = document.getElementById("tipoIncidencia").value;
-    const ubicacion = document.getElementById("ubicacionIncidencia").value.trim();
-    const detalle = document.getElementById("detalleIncidencia").value.trim();
-    if (!ubicacion || !detalle) return;
-
-    const nuevaAlerta = crearElemento("article", "alerta alerta--media");
-    nuevaAlerta.appendChild(crearElemento("span", "etiqueta-estado estado--media", tipo));
-    nuevaAlerta.appendChild(crearElemento("h3", "", ubicacion));
-    nuevaAlerta.appendChild(crearElemento("p", "", detalle));
-    nuevaAlerta.appendChild(crearElemento("small", "", "Ejemplo demostrativo nuevo · Agregado en esta sesión"));
-    listaAlertas.prepend(nuevaAlerta);
-    cerrarModal();
-});
-
-// Preguntas frecuentes.
-document.querySelectorAll(".faq__pregunta").forEach(function (boton) {
-    boton.addEventListener("click", function () {
-        const respuesta = boton.nextElementSibling;
-        const abierto = boton.getAttribute("aria-expanded") === "true";
-        boton.setAttribute("aria-expanded", String(!abierto));
-        respuesta.hidden = abierto;
-        boton.querySelector(".faq__signo").textContent = abierto ? "+" : "−";
     });
 });
 
-// Botones de descarga: informan que no existe un instalador descargable.
+function enlazarBotonConfirmar(boton) {
+    boton.addEventListener("click", function () {
+        if (boton.classList.contains("confirmado")) return;
+        const votos = parseInt(boton.dataset.votos, 10) + 1;
+        boton.dataset.votos = votos;
+        boton.classList.add("confirmado");
+        boton.textContent = "Confirmado (" + votos + ")";
+    });
+}
+
+document.querySelectorAll(".btn-confirmar").forEach(enlazarBotonConfirmar);
+
+const reportesRegistrados = new Set();
+
+formularioReporte.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const nivel = document.getElementById("tipoIncidencia").value;
+    const ubicacion = document.getElementById("ubicacionIncidencia").value.trim();
+    const detalle = document.getElementById("detalleIncidencia").value.trim();
+
+    if (!ubicacion || !detalle) {
+        errorReporte.textContent = "Ingresa la avenida o paradero y una descripcion breve.";
+        errorReporte.hidden = false;
+        return;
+    }
+
+    const claveDuplicado = (nivel + "|" + ubicacion).toLowerCase();
+    if (reportesRegistrados.has(claveDuplicado)) {
+        errorReporte.textContent = "Ya registraste una alerta similar en ese punto hace unos instantes.";
+        errorReporte.hidden = false;
+        return;
+    }
+
+    reportesRegistrados.add(claveDuplicado);
+    errorReporte.hidden = true;
+
+    const etiquetas = {
+        alta: "Congestion alta",
+        media: "Paradero saturado",
+        baja: "Flujo regular"
+    };
+
+    const nuevaAlerta = document.createElement("article");
+    nuevaAlerta.className = "alerta alerta--" + nivel;
+    nuevaAlerta.dataset.nivel = nivel;
+    nuevaAlerta.innerHTML =
+        '<div class="alerta__top">' +
+            '<span class="etiqueta-estado estado--' + nivel + '">' + etiquetas[nivel] + '</span>' +
+            '<span class="alerta__tiempo">Hace 1 min</span>' +
+        '</div>' +
+        '<h3>' + ubicacion + '</h3>' +
+        '<p>' + detalle + '</p>' +
+        '<div class="alerta__pie">' +
+            '<small>Reporte comunitario</small>' +
+            '<button type="button" class="btn-confirmar" data-votos="1">Confirmar (1)</button>' +
+        '</div>';
+
+    enlazarBotonConfirmar(nuevaAlerta.querySelector(".btn-confirmar"));
+    listaAlertas.prepend(nuevaAlerta);
+    formularioReporte.reset();
+    modalReporte.hidden = true;
+});
+
+// Preguntas frecuentes
+document.querySelectorAll(".faq__pregunta").forEach(function (boton) {
+    boton.addEventListener("click", function () {
+        const respuesta = boton.nextElementSibling;
+        const signo = boton.querySelector(".faq__signo");
+        const abierto = boton.getAttribute("aria-expanded") === "true";
+
+        boton.setAttribute("aria-expanded", !abierto);
+        respuesta.hidden = abierto;
+        signo.textContent = abierto ? "+" : "-";
+    });
+});
+
+// Botones de descarga y contacto
 const mensajeDescarga = document.getElementById("mensajeDescarga");
 document.querySelectorAll(".btn-descarga").forEach(function (boton) {
     boton.addEventListener("click", function () {
-        mensajeDescarga.textContent = "La versión para " + boton.dataset.plataforma + " está en etapa académica. No hay un instalador disponible; puedes utilizar el prototipo web.";
+        mensajeDescarga.textContent = "Prototipo movil para " + boton.dataset.plataforma + " disponible en validacion academica. Puedes probar el flujo completo aqui mismo.";
         mensajeDescarga.hidden = false;
     });
 });
 
-// Formulario de contacto: validación y confirmación visual, sin envío externo.
 const formularioContacto = document.getElementById("formularioContacto");
 const feedbackContacto = document.getElementById("feedbackContacto");
 
 formularioContacto.addEventListener("submit", function (event) {
     event.preventDefault();
-    if (!formularioContacto.reportValidity()) return;
 
     const nombre = document.getElementById("nombreContacto").value.trim();
-    if (!nombre) {
+    const correo = document.getElementById("correoContacto").value.trim();
+    const mensaje = document.getElementById("mensajeContacto").value.trim();
+
+    if (!nombre || !correo || !mensaje) {
         feedbackContacto.className = "aviso-error";
-        feedbackContacto.textContent = "Ingresa tu nombre para continuar.";
+        feedbackContacto.textContent = "Completa nombre, correo y mensaje.";
+        feedbackContacto.hidden = false;
+        return;
+    }
+
+    if (!correo.includes("@") || !correo.includes(".")) {
+        feedbackContacto.className = "aviso-error";
+        feedbackContacto.textContent = "Ingresa un correo electronico con formato valido.";
         feedbackContacto.hidden = false;
         return;
     }
 
     feedbackContacto.className = "aviso-exito";
-    feedbackContacto.textContent = "Mensaje registrado solo como demostración para " + nombre + ". No se envió a ningún servidor.";
+    feedbackContacto.textContent = "Gracias, " + nombre + ". Tu comentario fue registrado correctamente.";
     feedbackContacto.hidden = false;
     formularioContacto.reset();
 });
